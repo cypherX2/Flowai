@@ -1,30 +1,6 @@
 
-import {
-  readFile,
-  writeFile,
-  mkdir,
-  rename,
-} from "fs/promises";
-
-import path from "path";
 import { randomUUID } from "crypto";
-
-const DATA_DIR = path.join(process.cwd(), "data");
-
-const WORKFLOWS_FILE = path.join(
-  DATA_DIR,
-  "workflows.json"
-);
-
-const EXECUTIONS_FILE = path.join(
-  DATA_DIR,
-  "workflow-executions.json"
-);
-
-const HISTORY_FILE = path.join(
-  DATA_DIR,
-  "execution-history.json"
-);
+import { createAdminClient } from "@/app/lib/supabase/admin";
 
 type ExecutionRecord = {
   key: string;
@@ -48,93 +24,52 @@ export type WorkflowHistoryRecord = {
   completedAt: string;
 };
 
-// Serialize file operations within this Node.js process.
-let executionQueue: Promise<unknown> = Promise.resolve();
-
-function serializeExecutionOperation<T>(
-  operation: () => Promise<T>
-): Promise<T> {
-  const result = executionQueue.then(operation);
-
-  executionQueue = result.catch(() => undefined);
-
-  return result;
-}
-
 // ========================================
 // WORKFLOW STORAGE
 // ========================================
 
 export async function getWorkflows() {
-  try {
-    const data = await readFile(
-      WORKFLOWS_FILE,
-      "utf-8"
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("flowai_workflows")
+    .select("data")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    throw new Error(
+      `Failed to load workflows: ${error.message}`
     );
-
-    const workflows = JSON.parse(data);
-
-    return Array.isArray(workflows) ? workflows : [];
-  } catch {
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(WORKFLOWS_FILE, "[]");
-    return [];
   }
+
+  return (data ?? []).map((row) => row.data);
 }
 
 export async function saveWorkflow(workflow: any) {
-  await mkdir(DATA_DIR, { recursive: true });
+  if (!workflow?.id) {
+    throw new Error("Workflow ID is required");
+  }
 
-  const workflows = await getWorkflows();
+  const supabase = createAdminClient();
 
-  const updatedWorkflows = workflows.filter(
-    (item: any) => item.id !== workflow.id
-  );
-
-  updatedWorkflows.push(workflow);
-
-  await writeFile(
-    WORKFLOWS_FILE,
-    JSON.stringify(updatedWorkflows, null, 2)
-  );
-
-  return workflow;
-}
-
-// ========================================
-// EXECUTION STORAGE
-// ========================================
-
-async function getExecutionRecords(): Promise<ExecutionRecord[]> {
-  try {
-    const data = await readFile(
-      EXECUTIONS_FILE,
-      "utf-8"
+  const { error } = await supabase
+    .from("flowai_workflows")
+    .upsert(
+      {
+        id: String(workflow.id),
+        data: workflow,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" }
     );
 
-    const records = JSON.parse(data);
-
-    return Array.isArray(records) ? records : [];
-  } catch {
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(EXECUTIONS_FILE, "[]");
-    return [];
+  if (error) {
+    throw new Error(
+      `Failed to save workflow: ${error.message}`
+    );
   }
-}
 
-async function writeExecutionRecords(
-  records: ExecutionRecord[]
-) {
-  await mkdir(DATA_DIR, { recursive: true });
-
-  const temporaryFile = `${EXECUTIONS_FILE}.tmp`;
-
-  await writeFile(
-    temporaryFile,
-    JSON.stringify(records, null, 2)
-  );
-
-  await rename(temporaryFile, EXECUTIONS_FILE);
+  return workflow;
 }
 
 // ========================================
@@ -144,45 +79,49 @@ async function writeExecutionRecords(
 export async function deleteWorkflow(
   workflowId: string
 ): Promise<boolean> {
-  return serializeExecutionOperation(async () => {
-    const workflows = await getWorkflows();
+  const supabase = createAdminClient();
 
-    const exists = workflows.some(
-      (workflow: any) => workflow.id === workflowId
+  const { data: existing, error: lookupError } =
+    await supabase
+      .from("flowai_workflows")
+      .select("id")
+      .eq("id", workflowId)
+      .maybeSingle();
+
+  if (lookupError) {
+    throw new Error(
+      `Failed to find workflow: ${lookupError.message}`
     );
+  }
 
-    if (!exists) {
-      return false;
-    }
+  if (!existing) {
+    return false;
+  }
 
-    // Remove only the selected workflow.
-    const updatedWorkflows = workflows.filter(
-      (workflow: any) => workflow.id !== workflowId
+  const { error: workflowError } = await supabase
+    .from("flowai_workflows")
+    .delete()
+    .eq("id", workflowId);
+
+  if (workflowError) {
+    throw new Error(
+      `Failed to delete workflow: ${workflowError.message}`
     );
+  }
 
-    await mkdir(DATA_DIR, { recursive: true });
+  // Remove deduplication records but retain history.
+  const { error: claimsError } = await supabase
+    .from("flowai_execution_claims")
+    .delete()
+    .eq("workflow_id", workflowId);
 
-    const temporaryWorkflowFile = `${WORKFLOWS_FILE}.tmp`;
-
-    await writeFile(
-      temporaryWorkflowFile,
-      JSON.stringify(updatedWorkflows, null, 2)
+  if (claimsError) {
+    throw new Error(
+      `Workflow deleted, but execution claims could not be deleted: ${claimsError.message}`
     );
+  }
 
-    await rename(temporaryWorkflowFile, WORKFLOWS_FILE);
-
-    // Remove execution-deduplication records for this workflow.
-    // Keep execution history for audit purposes.
-    const executionRecords = await getExecutionRecords();
-
-    const updatedExecutionRecords = executionRecords.filter(
-      (record) => record.workflowId !== workflowId
-    );
-
-    await writeExecutionRecords(updatedExecutionRecords);
-
-    return true;
-  });
+  return true;
 }
 
 // ========================================
@@ -193,55 +132,93 @@ export async function claimWorkflowExecution(
   workflowId: string,
   emailId: string
 ): Promise<boolean> {
-  return serializeExecutionOperation(async () => {
-    const records = await getExecutionRecords();
+  const supabase = createAdminClient();
 
-    const key = JSON.stringify([workflowId, emailId]);
+  const now = new Date().toISOString();
 
-    const existing = records.find(
-      (record) => record.key === key
-    );
-
-    if (existing) {
-      const updatedAt = new Date(
-        existing.updatedAt
-      ).getTime();
-
-      const tenMinutes = 10 * 60 * 1000;
-
-      const isStale =
-        existing.status === "processing" &&
-        Date.now() - updatedAt > tenMinutes;
-
-      if (
-        existing.status === "completed" ||
-        (existing.status === "processing" && !isStale)
-      ) {
-        return false;
-      }
-    }
-
-    const now = new Date().toISOString();
-
-    const newRecord: ExecutionRecord = {
-      key,
-      workflowId,
-      emailId,
+  const { error: insertError } = await supabase
+    .from("flowai_execution_claims")
+    .insert({
+      workflow_id: workflowId,
+      email_id: emailId,
       status: "processing",
-      createdAt: now,
-      updatedAt: now,
-    };
+      claimed_at: now,
+      completed_at: null,
+    });
 
-    const updatedRecords = records.filter(
-      (record) => record.key !== key
-    );
-
-    updatedRecords.push(newRecord);
-
-    await writeExecutionRecords(updatedRecords);
-
+  if (!insertError) {
     return true;
-  });
+  }
+
+  // A primary-key conflict means this execution was
+  // previously claimed. Other errors should not be
+  // treated as duplicates.
+  if (insertError.code !== "23505") {
+    throw new Error(
+      `Failed to claim workflow execution: ${insertError.message}`
+    );
+  }
+
+  const { data: existing, error: lookupError } =
+    await supabase
+      .from("flowai_execution_claims")
+      .select("status, claimed_at")
+      .eq("workflow_id", workflowId)
+      .eq("email_id", emailId)
+      .maybeSingle();
+
+  if (lookupError) {
+    throw new Error(
+      `Failed to inspect execution claim: ${lookupError.message}`
+    );
+  }
+
+  if (!existing) {
+    return false;
+  }
+
+  if (existing.status === "completed") {
+    return false;
+  }
+
+  const claimedAt = new Date(
+    existing.claimed_at
+  ).getTime();
+
+  const tenMinutes = 10 * 60 * 1000;
+
+  const isStale =
+    existing.status === "processing" &&
+    Date.now() - claimedAt > tenMinutes;
+
+  if (!isStale) {
+    return false;
+  }
+
+  // Compare the old claimed_at value so only one
+  // concurrent retry can take over a stale claim.
+  const { data: reclaimed, error: reclaimError } =
+    await supabase
+      .from("flowai_execution_claims")
+      .update({
+        status: "processing",
+        claimed_at: now,
+        completed_at: null,
+      })
+      .eq("workflow_id", workflowId)
+      .eq("email_id", emailId)
+      .eq("status", "processing")
+      .eq("claimed_at", existing.claimed_at)
+      .select("workflow_id")
+      .maybeSingle();
+
+  if (reclaimError) {
+    throw new Error(
+      `Failed to reclaim stale execution: ${reclaimError.message}`
+    );
+  }
+
+  return Boolean(reclaimed);
 }
 
 // ========================================
@@ -252,25 +229,28 @@ export async function completeWorkflowExecution(
   workflowId: string,
   emailId: string
 ) {
-  return serializeExecutionOperation(async () => {
-    const records = await getExecutionRecords();
+  const supabase = createAdminClient();
 
-    const key = JSON.stringify([workflowId, emailId]);
+  const { data, error } = await supabase
+    .from("flowai_execution_claims")
+    .update({
+      status: "completed",
+      completed_at: new Date().toISOString(),
+    })
+    .eq("workflow_id", workflowId)
+    .eq("email_id", emailId)
+    .select("workflow_id")
+    .maybeSingle();
 
-    const updatedRecords = records.map((record) => {
-      if (record.key !== key) {
-        return record;
-      }
+  if (error) {
+    throw new Error(
+      `Failed to complete workflow execution: ${error.message}`
+    );
+  }
 
-      return {
-        ...record,
-        status: "completed" as const,
-        updatedAt: new Date().toISOString(),
-      };
-    });
-
-    await writeExecutionRecords(updatedRecords);
-  });
+  if (!data) {
+    throw new Error("Execution claim not found");
+  }
 }
 
 // ========================================
@@ -281,17 +261,20 @@ export async function releaseWorkflowExecution(
   workflowId: string,
   emailId: string
 ) {
-  return serializeExecutionOperation(async () => {
-    const records = await getExecutionRecords();
+  const supabase = createAdminClient();
 
-    const key = JSON.stringify([workflowId, emailId]);
+  const { error } = await supabase
+    .from("flowai_execution_claims")
+    .delete()
+    .eq("workflow_id", workflowId)
+    .eq("email_id", emailId)
+    .eq("status", "processing");
 
-    const updatedRecords = records.filter(
-      (record) => record.key !== key
+  if (error) {
+    throw new Error(
+      `Failed to release execution claim: ${error.message}`
     );
-
-    await writeExecutionRecords(updatedRecords);
-  });
+  }
 }
 
 // ========================================
@@ -301,20 +284,23 @@ export async function releaseWorkflowExecution(
 export async function getExecutionHistory(): Promise<
   WorkflowHistoryRecord[]
 > {
-  try {
-    const data = await readFile(
-      HISTORY_FILE,
-      "utf-8"
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("flowai_execution_history")
+    .select("data")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    throw new Error(
+      `Failed to load execution history: ${error.message}`
     );
-
-    const history = JSON.parse(data);
-
-    return Array.isArray(history) ? history : [];
-  } catch {
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(HISTORY_FILE, "[]");
-    return [];
   }
+
+  return (data ?? []).map(
+    (row) => row.data as WorkflowHistoryRecord
+  );
 }
 
 // ========================================
@@ -324,28 +310,25 @@ export async function getExecutionHistory(): Promise<
 export async function saveExecutionHistory(
   record: Omit<WorkflowHistoryRecord, "id">
 ) {
-  return serializeExecutionOperation(async () => {
-    const history = await getExecutionHistory();
+  const supabase = createAdminClient();
 
-    const newRecord: WorkflowHistoryRecord = {
-      id: randomUUID(),
-      ...record,
-    };
+  const newRecord: WorkflowHistoryRecord = {
+    id: randomUUID(),
+    ...record,
+  };
 
-    const updatedHistory = [
-      newRecord,
-      ...history,
-    ].slice(0, 1000);
+  const { error } = await supabase
+    .from("flowai_execution_history")
+    .insert({
+      id: newRecord.id,
+      data: newRecord,
+    });
 
-    const temporaryFile = `${HISTORY_FILE}.tmp`;
-
-    await writeFile(
-      temporaryFile,
-      JSON.stringify(updatedHistory, null, 2)
+  if (error) {
+    throw new Error(
+      `Failed to save execution history: ${error.message}`
     );
+  }
 
-    await rename(temporaryFile, HISTORY_FILE);
-
-    return newRecord;
-  });
+  return newRecord;
 }

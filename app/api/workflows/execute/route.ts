@@ -385,9 +385,9 @@ export async function POST(request: Request) {
           20
         );
 
-        selectedEmail = emails.find(
-          (email) => email.id === requestData.emailId
-        ) as TriggerEmail | undefined;
+       selectedEmail = emails.find(
+  (email) => email?.id === requestData.emailId
+) as TriggerEmail | undefined;
       }
 
       if (!selectedEmail || !selectedEmail.id) {

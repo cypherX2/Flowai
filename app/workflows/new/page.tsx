@@ -257,7 +257,7 @@ const initialEdges: Edge[] = [
 
 export default function NewWorkflowPage() {
   const [nodes, setNodes, onNodesChange] =
-    useNodesState<WorkflowNodeData>(initialNodes);
+  useNodesState<Node<WorkflowNodeData>>(initialNodes);
 
   const [edges, setEdges, onEdgesChange] =
     useEdgesState(initialEdges);

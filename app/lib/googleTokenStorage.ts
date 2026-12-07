@@ -5,17 +5,7 @@ import {
   randomBytes,
 } from "crypto";
 
-import {
-  mkdir,
-  readFile,
-  writeFile,
-} from "fs/promises";
-
-import path from "path";
-
-const DATA_DIR = path.join(process.cwd(), "data");
-const FILE_PATH = path.join(DATA_DIR, "google-tokens.json");
-const HISTORY_FILE = path.join(DATA_DIR, "execution-history.json");
+import { createAdminClient } from "@/app/lib/supabase/admin";
 
 function getEncryptionKey(): Buffer {
   const key = process.env.GOOGLE_TOKEN_ENCRYPTION_KEY;
@@ -60,10 +50,14 @@ function decryptToken(data: {
     Buffer.from(data.iv, "hex")
   );
 
-  decipher.setAuthTag(Buffer.from(data.authTag, "hex"));
+  decipher.setAuthTag(
+    Buffer.from(data.authTag, "hex")
+  );
 
   return Buffer.concat([
-    decipher.update(Buffer.from(data.encrypted, "hex")),
+    decipher.update(
+      Buffer.from(data.encrypted, "hex")
+    ),
     decipher.final(),
   ]).toString("utf8");
 }
@@ -85,38 +79,55 @@ type StoredGoogleAccount = {
   gmailWatch?: GmailWatchState;
 };
 
-async function readAccounts(): Promise<StoredGoogleAccount[]> {
-  try {
-    const content = await readFile(FILE_PATH, "utf8");
-    const accounts = JSON.parse(content);
+// ========================================
+// READ GOOGLE ACCOUNTS
+// ========================================
 
-    return Array.isArray(accounts) ? accounts : [];
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      "code" in error &&
-      error.code !== "ENOENT"
-    ) {
-      throw error;
-    }
+async function readAccount(
+  email: string
+): Promise<StoredGoogleAccount | null> {
+  const supabase = createAdminClient();
 
-    return [];
+  const { data, error } = await supabase
+    .from("flowai_google_accounts")
+    .select("data")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(
+      `Failed to read Google account: ${error.message}`
+    );
   }
+
+  return data?.data as StoredGoogleAccount | null;
 }
 
-async function writeAccounts(accounts: StoredGoogleAccount[]) {
-  await mkdir(DATA_DIR, { recursive: true });
+// ========================================
+// WRITE GOOGLE ACCOUNT
+// ========================================
 
-  const temporaryFile = `${FILE_PATH}.tmp`;
+async function writeAccount(
+  account: StoredGoogleAccount
+) {
+  const supabase = createAdminClient();
 
-  await writeFile(
-    temporaryFile,
-    JSON.stringify(accounts, null, 2),
-    { mode: 0o600 }
-  );
+  const { error } = await supabase
+    .from("flowai_google_accounts")
+    .upsert(
+      {
+        email: account.email,
+        data: account,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "email" }
+    );
 
-  const { rename } = await import("fs/promises");
-  await rename(temporaryFile, FILE_PATH);
+  if (error) {
+    throw new Error(
+      `Failed to save Google account: ${error.message}`
+    );
+  }
 }
 
 // ========================================
@@ -128,11 +139,12 @@ export async function saveGoogleTokens(
   refreshToken: string
 ) {
   if (!email || !refreshToken) {
-    throw new Error("Email and refresh token are required");
+    throw new Error(
+      "Email and refresh token are required"
+    );
   }
 
-  const accounts = await readAccounts();
-  const existing = accounts.find((item) => item.email === email);
+  const existing = await readAccount(email);
 
   const account: StoredGoogleAccount = {
     email,
@@ -141,13 +153,7 @@ export async function saveGoogleTokens(
     gmailWatch: existing?.gmailWatch,
   };
 
-  const updatedAccounts = accounts.filter(
-    (item) => item.email !== email
-  );
-
-  updatedAccounts.push(account);
-
-  await writeAccounts(updatedAccounts);
+  await writeAccount(account);
 
   return {
     email,
@@ -162,13 +168,11 @@ export async function saveGoogleTokens(
 export async function getGoogleRefreshToken(
   email: string
 ): Promise<string | null> {
-  const accounts = await readAccounts();
+  const account = await readAccount(email);
 
-  const account = accounts.find(
-    (item) => item.email === email
-  );
-
-  if (!account) return null;
+  if (!account) {
+    return null;
+  }
 
   return decryptToken(account.refreshToken);
 }
@@ -181,19 +185,17 @@ export async function saveGmailWatchState(
   email: string,
   state: GmailWatchState
 ) {
-  const accounts = await readAccounts();
-
-  const account = accounts.find(
-    (item) => item.email === email
-  );
+  const account = await readAccount(email);
 
   if (!account) {
-    throw new Error(`Google account not found: ${email}`);
+    throw new Error(
+      `Google account not found: ${email}`
+    );
   }
 
   account.gmailWatch = state;
 
-  await writeAccounts(accounts);
+  await writeAccount(account);
 
   return {
     email,
@@ -209,29 +211,30 @@ export async function saveGmailWatchState(
 export async function getGmailWatchState(
   email: string
 ): Promise<GmailWatchState | null> {
-  const accounts = await readAccounts();
-
-  const account = accounts.find(
-    (item) => item.email === email
-  );
+  const account = await readAccount(email);
 
   return account?.gmailWatch ?? null;
 }
 
 // ========================================
 // EXECUTION HISTORY
+// Kept for compatibility with existing imports.
 // ========================================
 
 export async function getExecutionHistory() {
-  try {
-    const data = await readFile(HISTORY_FILE, "utf-8");
-    const history = JSON.parse(data);
+  const supabase = createAdminClient();
 
-    return Array.isArray(history) ? history : [];
-  } catch {
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(HISTORY_FILE, "[]");
+  const { data, error } = await supabase
+    .from("flowai_execution_history")
+    .select("data")
+    .order("created_at", { ascending: false })
+    .limit(1000);
 
-    return [];
+  if (error) {
+    throw new Error(
+      `Failed to load execution history: ${error.message}`
+    );
   }
+
+  return (data ?? []).map((row) => row.data);
 }
