@@ -1,0 +1,302 @@
+
+.page {
+  min-height: 100vh;
+  padding: 42px 48px;
+  background: #f7f7f5;
+  color: #171717;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: #888;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin: 0 0 9px;
+}
+
+.header h1 {
+  font-size: 27px;
+  margin: 0;
+  font-weight: 750;
+}
+
+.subtitle,
+.sectionHeading p {
+  color: #858585;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.headerActions {
+  display: flex;
+  gap: 10px;
+}
+
+.refreshButton,
+.createButton,
+.publishButton,
+.pauseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9px;
+  padding: 11px 15px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.refreshButton {
+  background: white;
+  border: 1px solid #e5e5e5;
+  color: #333;
+}
+
+.createButton {
+  background: #211d3d;
+  color: white;
+  border: 1px solid #211d3d;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #e7e7e5;
+  background: white;
+  margin-bottom: 38px;
+}
+
+.statCard {
+  padding: 22px 24px;
+  border-right: 1px solid #e7e7e5;
+}
+
+.statCard:last-child {
+  border-right: 0;
+}
+
+.statCard span,
+.statCard small {
+  display: block;
+  color: #888;
+  font-size: 11px;
+}
+
+.statCard strong {
+  display: block;
+  font-size: 27px;
+  margin: 12px 0 5px;
+}
+
+.statCard small {
+  color: #16a36a;
+  font-size: 10px;
+}
+
+.sectionHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.sectionHeading h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.sectionHeading p {
+  margin-bottom: 0;
+}
+
+.sectionHeading > span {
+  color: #888;
+  font-size: 11px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e7e7e5;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.workflowIcon {
+  width: 39px;
+  height: 39px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #f0eff7;
+  color: #29234b;
+}
+
+.published,
+.draft {
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.published {
+  background: #e9f8f0;
+  color: #168453;
+}
+
+.draft {
+  background: #f2f2f1;
+  color: #777;
+}
+
+.card h3 {
+  font-size: 15px;
+  margin: 20px 0 7px;
+}
+
+.workflowId {
+  color: #999;
+  font-size: 10px;
+  margin: 0;
+}
+
+.meta {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+  color: #777;
+  font-size: 11px;
+}
+
+.meta span,
+.updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+}
+
+.updated {
+  color: #888;
+  font-size: 10px;
+}
+
+.publishButton {
+  background: #211d3d;
+  color: white;
+  border: 0;
+  padding: 9px 11px;
+}
+
+.pauseButton {
+  background: #f1f1f0;
+  color: #444;
+  border: 0;
+  padding: 9px 11px;
+}
+
+.publishButton:disabled,
+.pauseButton:disabled,
+.refreshButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.empty {
+  min-height: 220px;
+  border: 1px dashed #dcdcd8;
+  border-radius: 12px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #888;
+  font-size: 13px;
+}
+
+.empty h3 {
+  color: #222;
+  margin: 0;
+}
+
+.empty p {
+  margin: 0 0 8px;
+}
+
+.error {
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .page {
+    padding: 25px 18px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .statCard {
+    border-right: 0;
+    border-bottom: 1px solid #e7e7e5;
+  }
+
+  .statCard:last-child {
+    border-bottom: 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

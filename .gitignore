@@ -1,5 +1,6 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
+data/google-tokens.json
+''' This prevents encrypted Gmail credentials from being committed to GitHub.'''
 # dependencies
 /node_modules
 /.pnp
@@ -39,3 +40,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+
+# Next.js
+.next/
+out/
+
+# Dependencies
+node_modules/
+
+# Local application data and tokens
+data/
+
+# Build output
+build/
+dist/

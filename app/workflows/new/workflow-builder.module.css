@@ -1,0 +1,762 @@
+.builder {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) 310px;
+  overflow: hidden;
+  background: #f5f5f3;
+  color: #111;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e6e6e3;
+  background: #fff;
+  min-width: 0;
+}
+
+.mainArea {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.configPanel {
+  min-width: 0;
+  background: #fff;
+  border-left: 1px solid #e6e6e3;
+  overflow-y: auto;
+}
+
+.topbar {
+  height: 72px;
+  flex: 0 0 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  background: #fff;
+  border-bottom: 1px solid #e6e6e3;
+}
+
+.canvasWrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #111;
+}
+
+.canvasWrapper :global(.react-flow) {
+  width: 100%;
+  height: 100%;
+}
+
+.canvasWrapper :global(.react-flow__controls) {
+  box-shadow: none;
+}
+
+.canvasWrapper :global(.react-flow__controls button) {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+.page {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #f6f6f4;
+  color: #111;
+
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+/* =========================
+   TOP BAR
+========================= */
+
+.topbar {
+  height: 70px;
+  min-height: 70px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 22px;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e7e7e4;
+
+  box-sizing: border-box;
+
+  z-index: 10;
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.backButton {
+  width: 36px;
+  height: 36px;
+
+  border: 1px solid #e2e2df;
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  font-size: 18px;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.backButton:hover {
+  background: #f5f5f3;
+}
+
+.workflowName {
+  display: block;
+
+  width: 230px;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  padding: 0;
+
+  font-size: 15px;
+  font-weight: 750;
+
+  color: #111;
+}
+
+.status {
+  margin-top: 4px;
+
+  font-size: 10px;
+
+  color: #999;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.testButton,
+.saveButton,
+.publishButton {
+  height: 36px;
+
+  padding: 0 15px;
+
+  border-radius: 9px;
+
+  font-size: 11px;
+  font-weight: 750;
+
+  cursor: pointer;
+}
+
+.testButton {
+  border: none;
+  background: transparent;
+  color: #555;
+}
+
+.testButton:hover {
+  background: #f1f1ef;
+}
+
+.saveButton {
+  border: 1px solid #111;
+  background: #111;
+  color: white;
+}
+
+.saveButton:hover {
+  background: #292929;
+}
+
+.publishButton {
+  border: none;
+  background: #7357ff;
+  color: white;
+}
+
+.publishButton:hover {
+  background: #6348ef;
+}
+
+/* =========================
+   MAIN BUILDER
+========================= */
+
+.builder {
+  flex: 1;
+  min-height: 0;
+
+  display: grid;
+
+  grid-template-columns:
+    190px
+    minmax(0, 1fr)
+    280px;
+}
+
+/* =========================
+   LEFT PANEL
+========================= */
+
+.leftPanel {
+  position: relative;
+
+  background: #ffffff;
+
+  border-right: 1px solid #e7e7e4;
+
+  padding: 24px 16px;
+
+  box-sizing: border-box;
+
+  z-index: 5;
+}
+
+.panelLabel {
+  margin-bottom: 18px;
+
+  font-size: 9px;
+  font-weight: 850;
+
+  letter-spacing: 2px;
+
+  color: #999;
+}
+
+.tool {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 10px 7px;
+
+  margin-bottom: 4px;
+
+  border: none;
+  border-radius: 11px;
+
+  background: transparent;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.tool:hover {
+  background: #f5f5f3;
+}
+
+.tool strong {
+  display: block;
+
+  font-size: 11px;
+
+  color: #171717;
+}
+
+.tool small {
+  display: block;
+
+  margin-top: 3px;
+
+  font-size: 9px;
+
+  color: #999;
+}
+
+.toolIcon {
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.trigger {
+  background: #fff0d8;
+  color: #ff8b22;
+}
+
+.ai {
+  background: #eee9ff;
+  color: #7657ff;
+}
+
+.action {
+  background: #e4f5ef;
+  color: #159a72;
+}
+
+.helpCard {
+  position: absolute;
+
+  left: 16px;
+  right: 16px;
+  bottom: 20px;
+
+  padding: 14px;
+
+  background: #f7f7f5;
+
+  border: 1px solid #e8e8e5;
+  border-radius: 14px;
+}
+
+.helpCard strong {
+  display: block;
+
+  font-size: 8px;
+
+  font-weight: 850;
+
+  letter-spacing: 1.4px;
+
+  color: #555;
+}
+
+.helpCard p {
+  margin: 7px 0 0;
+
+  font-size: 9px;
+
+  line-height: 1.55;
+
+  color: #999;
+}
+
+/* =========================
+   CANVAS
+========================= */
+
+.canvas {
+  position: relative;
+
+  min-width: 0;
+  min-height: 0;
+
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      rgba(117, 87, 255, 0.06),
+      transparent 35%
+    ),
+    #f7f7f5;
+}
+
+.canvasHeader {
+  position: absolute;
+
+  top: 22px;
+  left: 26px;
+
+  z-index: 4;
+
+  pointer-events: none;
+}
+
+.canvasHeader span {
+  font-size: 9px;
+
+  font-weight: 850;
+
+  letter-spacing: 2px;
+
+  color: #888;
+}
+
+.canvasHeader p {
+  margin: 6px 0 0;
+
+  font-size: 10px;
+
+  color: #aaa;
+}
+
+/* =========================
+   CUSTOM NODE
+========================= */
+
+.node {
+  width: 300px;
+  min-height: 112px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 21px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e1e1de;
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.08),
+    0 4px 10px rgba(0, 0, 0, 0.04);
+}
+
+.node:hover {
+  border-color: #c8c8c4;
+}
+
+.node.trigger {
+  border-left: 3px solid #ff9f43;
+}
+
+.node.ai {
+  border-left: 3px solid #7657ff;
+}
+
+.node.action {
+  border-left: 3px solid #159a72;
+}
+
+.nodeIcon {
+  width: 43px;
+  height: 43px;
+
+  flex-shrink: 0;
+
+  border-radius: 13px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.nodeContent {
+  min-width: 0;
+}
+
+.nodeType {
+  margin-bottom: 5px;
+
+  font-size: 8px;
+  font-weight: 850;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+
+  color: #999;
+}
+
+.nodeTitle {
+  font-size: 16px;
+  font-weight: 800;
+
+  line-height: 1.1;
+
+  color: #111;
+}
+
+.nodeDescription {
+  margin-top: 6px;
+
+  font-size: 10px;
+
+  color: #999;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.handle {
+  width: 10px !important;
+  height: 10px !important;
+
+  background: #111 !important;
+
+  border: 3px solid #fff !important;
+
+  box-sizing: content-box !important;
+}
+
+/* =========================
+   RIGHT PANEL
+========================= */
+
+.rightPanel {
+  background: #ffffff;
+
+  border-left: 1px solid #e7e7e4;
+
+  padding: 25px 21px;
+
+  box-sizing: border-box;
+
+  overflow-y: auto;
+
+  z-index: 5;
+}
+
+.emptyState {
+  padding-top: 30px;
+}
+
+.emptyIcon {
+  width: 38px;
+  height: 38px;
+
+  margin-bottom: 22px;
+
+  border-radius: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f0edff;
+
+  color: #7657ff;
+
+  font-size: 16px;
+}
+
+.configType {
+  margin-bottom: 8px;
+
+  font-size: 8px;
+  font-weight: 850;
+
+  letter-spacing: 1.7px;
+
+  text-transform: uppercase;
+
+  color: #999;
+}
+
+.emptyState h3 {
+  margin: 0 0 7px;
+
+  font-size: 14px;
+}
+
+.emptyState p {
+  max-width: 190px;
+
+  margin: 0;
+
+  font-size: 10px;
+
+  line-height: 1.55;
+
+  color: #999;
+}
+
+.config h2 {
+  margin: 0 0 24px;
+
+  font-size: 20px;
+
+  letter-spacing: -0.6px;
+}
+
+.config label {
+  display: block;
+
+  margin: 19px 0 7px;
+
+  font-size: 8px;
+  font-weight: 850;
+
+  letter-spacing: 1.3px;
+
+  color: #777;
+}
+
+.config input,
+.config textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 10px 11px;
+
+  border: 1px solid #e2e2df;
+  border-radius: 9px;
+
+  background: #fafaf9;
+
+  color: #111;
+
+  outline: none;
+
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.config input:focus,
+.config textarea:focus {
+  border-color: #b9b2ff;
+  background: #fff;
+}
+
+.config textarea {
+  min-height: 90px;
+
+  resize: vertical;
+
+  line-height: 1.5;
+}
+
+.nodeInfo {
+  margin-top: 23px;
+
+  padding: 13px;
+
+  background: #f7f7f5;
+
+  border: 1px solid #e8e8e5;
+
+  border-radius: 10px;
+}
+
+.nodeInfo span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 8px;
+  font-weight: 850;
+
+  letter-spacing: 1.3px;
+
+  color: #999;
+}
+
+.nodeInfo strong {
+  display: block;
+
+  font-size: 9px;
+
+  font-weight: 600;
+
+  color: #555;
+
+  word-break: break-all;
+}
+
+.deleteButton {
+  width: 100%;
+
+  height: 36px;
+
+  margin-top: 18px;
+
+  border: 1px solid #f0d7d7;
+  border-radius: 9px;
+
+  background: #fff7f7;
+
+  color: #b94b4b;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  cursor: pointer;
+}
+
+.deleteButton:hover {
+  background: #fff0f0;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1000px) {
+  .builder {
+    grid-template-columns:
+      170px
+      minmax(0, 1fr)
+      250px;
+  }
+
+  .node {
+    width: 270px;
+  }
+}
+
+@media (max-width: 800px) {
+  .builder {
+    grid-template-columns:
+      150px
+      minmax(0, 1fr);
+  }
+
+  .rightPanel {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .builder {
+    grid-template-columns: 1fr;
+  }
+
+  .leftPanel {
+    display: none;
+  }
+
+  .topbar {
+    padding: 0 12px;
+  }
+
+  .workflowName {
+    width: 150px;
+  }
+
+  .testButton {
+    display: none;
+  }
+}

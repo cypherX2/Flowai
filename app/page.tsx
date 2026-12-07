@@ -1,69 +1,378 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="flowai-page">
+      {/* Animated background */}
+      <div className="ambient ambient-purple" />
+      <div className="ambient ambient-green" />
+      <div className="ambient ambient-blue" />
+
+      <div className="grid-background" />
+
+      <div className="floating-dot dot-1" />
+      <div className="floating-dot dot-2" />
+      <div className="floating-dot dot-3" />
+      <div className="floating-dot dot-4" />
+
+      {/* Everything above the background */}
+      <div className="content-layer">
+
+        {/* NAVBAR */}
+        <nav className="navbar">
+
+          {/* Logo */}
+          <Link href="/" className="logo">
+            <div className="logo-mark">
+              <div className="logo-shape logo-shape-top" />
+              <div className="logo-shape logo-shape-bottom" />
+            </div>
+
+            <span className="logo-text">
+              Flow<span>AI</span>
+            </span>
+          </Link>
+
+          {/* Navigation */}
+          <div className="nav-links">
+            <a href="#product">Product</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#features">Features</a>
+          </div>
+
+          {/* Right side */}
+          <div className="nav-actions">
+            <Link href="/login" className="login-link">
+              Log in
+            </Link>
+
+            <Link href="/signup" className="nav-button">
+              Get started
+            </Link>
+          </div>
+        </nav>
+
+        {/* HERO */}
+        <section className="hero" id="product">
+
+          <div className="hero-badge">
+            <span className="badge-dot" />
+            Automate your work with AI
+          </div>
+
+          <h1>
+            Your work.
+            <br />
+            <span>On autopilot.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className="hero-description">
+            FlowAI lets you build powerful AI workflows that handle
+            repetitive tasks automatically — without writing complicated code.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+          <div className="hero-buttons">
+            <Link href="/signup" className="primary-button">
+              Start building free
+              <span>→</span>
+            </Link>
+
+            <a href="#how-it-works" className="secondary-button">
+              See how it works
+              <span>↗</span>
+            </a>
+          </div>
+
+          {/* Workflow preview */}
+          <div className="workflow-wrapper" id="how-it-works">
+
+            <div className="workflow-glow" />
+
+            <div className="workflow-card">
+
+              {/* Browser-like top */}
+              <div className="workflow-header">
+
+                <div className="window-dots">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+
+                <div className="workflow-title">
+                  <span className="status-dot" />
+                  Inbox bestie
+                </div>
+
+                <div className="workflow-actions">
+                  <span>Saved</span>
+
+                  <button>
+                    ▶ Test workflow
+                  </button>
+                </div>
+
+              </div>
+
+              {/* Workflow body */}
+              <div className="workflow-body">
+
+                {/* Sidebar */}
+                <div className="workflow-sidebar">
+
+                  <div className="mini-logo">
+                    <div className="mini-logo-shape" />
+                  </div>
+
+                  <div className="sidebar-item active">
+                    <span>▦</span>
+                  </div>
+
+                  <div className="sidebar-item">
+                    <span>◫</span>
+                  </div>
+
+                  <div className="sidebar-item">
+                    <span>⚙</span>
+                  </div>
+
+                </div>
+
+                {/* Canvas */}
+                <div className="workflow-canvas">
+
+                  <div className="canvas-label">
+                    WORKFLOW
+                  </div>
+
+                  {/* Connection line */}
+                  <div className="connection connection-1" />
+                  <div className="connection connection-2" />
+
+                  {/* Nodes */}
+                  <div className="workflow-node node-one">
+                    <div className="node-icon email">
+                      ✉
+                    </div>
+
+                    <div>
+                      <strong>New email received</strong>
+                      <small>Trigger</small>
+                    </div>
+                  </div>
+
+                  <div className="workflow-node node-two">
+                    <div className="node-icon ai">
+                      ✦
+                    </div>
+
+                    <div>
+                      <strong>Understand email</strong>
+                      <small>AI analysis</small>
+                    </div>
+                  </div>
+
+                  <div className="workflow-node node-three">
+                    <div className="node-icon archive">
+                      ✓
+                    </div>
+
+                    <div>
+                      <strong>Archive quietly</strong>
+                      <small>Action</small>
+                    </div>
+                  </div>
+
+                  {/* Floating AI card */}
+                  <div className="floating-ai-card">
+
+                    <div className="ai-card-icon">
+                      ✦
+                    </div>
+
+                    <div>
+                      <span>AI is working</span>
+                      <strong>Processing your workflow</strong>
+                    </div>
+
+                    <div className="pulse" />
+
+                  </div>
+
+                </div>
+
+                {/* Config panel */}
+                <div className="config-panel">
+
+                  <div className="config-title">
+                    Configuration
+                  </div>
+
+                  <div className="config-line" />
+                  <div className="config-line short" />
+
+                  <div className="config-box">
+                    <span>AI model</span>
+                    <strong>FlowAI Agent</strong>
+                  </div>
+
+                  <div className="config-box">
+                    <span>Action</span>
+                    <strong>Auto process</strong>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+
+          {/* Trust text */}
+          <div className="trust-section">
+            <span>Built for people who want to</span>
+
+            <div className="trust-items">
+              <span>Work faster</span>
+              <span>•</span>
+              <span>Automate repetitive work</span>
+              <span>•</span>
+              <span>Focus on what matters</span>
+            </div>
+          </div>
+
+        </section>
+
+        {/* FEATURES */}
+        <section className="features-section" id="features">
+
+          <div className="section-heading">
+            <div className="small-label">
+              WHY FLOWAI
+            </div>
+
+            <h2>
+              Let AI handle the
+              <br />
+              repetitive stuff.
+            </h2>
+
+            <p>
+              Build workflows that connect your tools, understand your data,
+              and take action automatically.
+            </p>
+          </div>
+
+          <div className="feature-grid">
+
+            <div className="feature-card">
+              <div className="feature-icon purple">
+                ✦
+              </div>
+
+              <h3>AI-powered</h3>
+
+              <p>
+                Let intelligent agents understand information and make
+                decisions inside your workflows.
+              </p>
+
+              <div className="card-line" />
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon green">
+                ↗
+              </div>
+
+              <h3>Automated</h3>
+
+              <p>
+                Turn repetitive tasks into automated workflows that run
+                quietly in the background.
+              </p>
+
+              <div className="card-line" />
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon blue">
+                ◈
+              </div>
+
+              <h3>Simple</h3>
+
+              <p>
+                Create powerful workflows visually without having to write
+                complicated code.
+              </p>
+
+              <div className="card-line" />
+            </div>
+
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+        <section className="final-cta">
+
+          <div className="cta-glow" />
+
+          <div className="cta-content">
+
+            <div className="hero-badge">
+              <span className="badge-dot" />
+              Start automating
+            </div>
+
+            <h2>
+              Your next workflow
+              <br />
+              <span>starts here.</span>
+            </h2>
+
+            <p>
+              Build your first AI workflow in minutes.
+            </p>
+
+            <Link href="/signup" className="primary-button">
+              Get started free
+              <span>→</span>
+            </Link>
+
+          </div>
+
+        </section>
+
+        {/* FOOTER */}
+        <footer className="footer">
+
+          <div className="footer-logo">
+            <div className="logo-mark small">
+              <div className="logo-shape logo-shape-top" />
+              <div className="logo-shape logo-shape-bottom" />
+            </div>
+
+            <span>
+              Flow<span>AI</span>
+            </span>
+          </div>
+
+          <p>
+            © 2026 FlowAI. Automate the boring stuff.
+          </p>
+
+          <div className="footer-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Contact</a>
+          </div>
+
+        </footer>
+
+      </div>
+    </main>
   );
 }

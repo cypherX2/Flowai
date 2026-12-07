@@ -1,0 +1,319 @@
+.builder {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  background: #f7f7f5;
+  color: #111;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 280px;
+  height: 100vh;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 1px solid #e8e8e5;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.brand {
+  height: 76px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #eeeeeb;
+}
+
+.brandMark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.brandName {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.brandSubtitle {
+  margin-top: 2px;
+  font-size: 10px;
+  color: #999;
+}
+
+/* TOOLS */
+
+.panel {
+  padding: 28px 18px;
+}
+
+.panelLabel {
+  padding: 0 8px;
+  margin-bottom: 12px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #aaa;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 10px;
+  margin-bottom: 5px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tool:hover {
+  background: #f6f6f4;
+  border-color: #e9e9e6;
+  transform: translateX(2px);
+}
+
+.toolIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.trigger {
+  background: #fff4df;
+  color: #d88400;
+}
+
+.ai {
+  background: #f0ebff;
+  color: #7956d8;
+}
+
+.action {
+  background: #e8f7ef;
+  color: #238653;
+}
+
+.toolName {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.toolDescription {
+  font-size: 11px;
+  color: #999;
+}
+
+/* HELP */
+
+.bottom {
+  margin-top: auto;
+  padding: 20px;
+}
+
+.help {
+  padding: 17px;
+  background: #f7f7f5;
+  border: 1px solid #e9e9e6;
+  border-radius: 14px;
+}
+
+.helpTitle {
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.helpText {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #999;
+}
+
+/* MAIN */
+
+.main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+}
+
+/* TOPBAR */
+
+.topbar {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 24px;
+
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+
+  border-bottom: 1px solid rgba(225, 225, 222, 0.9);
+}
+
+.workflowName {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.back {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #e6e6e3;
+  background: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #555;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.status {
+  margin-top: 3px;
+  font-size: 10px;
+  color: #999;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.button {
+  height: 34px;
+  padding: 0 15px;
+
+  border: 1px solid #e4e4e1;
+  background: #fff;
+
+  border-radius: 9px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #f5f5f3;
+}
+
+.primary {
+  background: #111;
+  color: white;
+  border-color: #111;
+}
+
+.publish {
+  background: #eeeaff;
+  color: #6544c6;
+  border-color: #ddd4ff;
+}
+
+/* CANVAS */
+
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* CUSTOM NODE */
+
+.node {
+  width: 220px;
+  background: #fff;
+
+  border: 1px solid #e2e2df;
+  border-radius: 16px;
+
+  padding: 18px;
+
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.08),
+    0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.nodeLabel {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  color: #9b9b97;
+  margin-bottom: 8px;
+}
+
+.nodeTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: #111;
+  margin-bottom: 5px;
+}
+
+.nodeDescription {
+  font-size: 11px;
+  color: #8c8c88;
+}
+
+.handle {
+  width: 9px !important;
+  height: 9px !important;
+  background: #111 !important;
+  border: 2px solid #fff !important;
+}
+
+/* REACT FLOW */
+
+:global(.react-flow__controls) {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid #e4e4e1 !important;
+}
+
+:global(.react-flow__controls-button) {
+  background: #fff !important;
+  border-bottom: 1px solid #e8e8e5 !important;
+}
+
+:global(.react-flow__attribution) {
+  display: none;
+}
